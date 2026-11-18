@@ -223,7 +223,7 @@ unset_nftables_settings() {
 
     if nft list table inet "${NFTABLES_TABLE_NAME}" >/dev/null 2>&1
     then
-        echo "Removing nftables table${IPROUTE2_TABLE_NUMBER}..."
+        echo "Removing nftables table ${NFTABLES_TABLE_NAME}..."
         nft delete table inet "${NFTABLES_TABLE_NAME}"
     fi
 }
