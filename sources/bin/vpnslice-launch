@@ -227,14 +227,11 @@ main() {
 
     # DESKTOP_ENTRY_ID is expected to be set with some launcher program,
     # like fuzzel
-    set +u
-    if [[ -z "${DESKTOP_ENTRY_ID}" ]]
+    if ! [[ -v DESKTOP_ENTRY_ID ]]
     then
-        set -u
         run_systemd "$@"
         exit
     fi
-    set -u
 
     if ! systemctl --user status "${SYSTEMD_SLICE_NAME}.slice" >/dev/null 2>&1
     then

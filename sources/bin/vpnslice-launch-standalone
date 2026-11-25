@@ -210,14 +210,11 @@ main() {
     USER_UID="$(id -u)"
     RUNTIME_DIR="${XDG_RUNTIME_DIR}"
 
-    set +u
-    if [[ -z "${DESKTOP_ENTRY_ID}" ]]
+    if ! [[ -v DESKTOP_ENTRY_ID ]]
     then
-        set -u
         run_systemd "$@"
         exit
     fi
-    set -u
 
     USER_APPLICATIONS_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}/applications"
 

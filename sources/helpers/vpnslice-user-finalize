@@ -28,13 +28,11 @@ main() {
         exit 1
     fi
 
-    set +u
-    if [[ -z "${SUDO_UID}" ]]
+    if ! [[ -v SUDO_UID ]]
     then
         echo "This script should be executed using some form of privilege elevation (SUDO_UID should be set)" >&2
         exit 1
     fi
-    set -u
 
     if [[ "$#" -lt 1 ]]
     then
