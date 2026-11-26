@@ -242,7 +242,7 @@ main() {
     USER_APPLICATIONS_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}/applications"
 
     local -a DESKTOP_ENTRY_CANDIDATES
-    mapfile -t DESKTOP_ENTRY_CANDIDATES < <(locate "/${DESKTOP_ENTRY_ID}" | head -1)
+    mapfile -t DESKTOP_ENTRY_CANDIDATES < <(locate "/${DESKTOP_ENTRY_ID}")
 
     if [[ "${#DESKTOP_ENTRY_CANDIDATES[@]}" == 0 ]]
     then
@@ -256,26 +256,45 @@ main() {
     fi
     
     local LOCATION_FOUND=0
-    for CANDIDATE in "${DESKTOP_ENTRY_CANDIDATES[@]}"
-    do
-        case "${CANDIDATE}" in
-            "/usr/share/applications/"*)
+    if [[ -v XDG_DATA_DIRS ]]
+    then
+        local APPLICATION_DIRS
+        APPLICATION_DIRS="$(
+            echo "${XDG_DATA_DIRS}" \
+                | sed 's/:/\n/g' \
+                | sed 's/$/\/applications/g'
+            )"
+        for CANDIDATE in "${DESKTOP_ENTRY_CANDIDATES[@]}"
+        do
+            if echo "${APPLICATION_DIRS}" | grep "^$(dirname "${CANDIDATE}")$"
+            then
                 DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
                 LOCATION_FOUND=1
                 break
-                ;;
-            "/var/lib/flatpak/"*)
-                DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
-                LOCATION_FOUND=1
-                break
-                ;;
-            "${HOME}/.local/share/applications/"*)
-                DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
-                LOCATION_FOUND=1
-                break
-                ;;
-        esac
-    done
+            fi
+        done
+    else
+        for CANDIDATE in "${DESKTOP_ENTRY_CANDIDATES[@]}"
+        do
+            case "${CANDIDATE}" in
+                "/usr/share/applications/"*)
+                    DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
+                    LOCATION_FOUND=1
+                    break
+                    ;;
+                "/var/lib/flatpak/exports/share/applications/"*)
+                    DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
+                    LOCATION_FOUND=1
+                    break
+                    ;;
+                "${HOME}/.local/share/applications/"*)
+                    DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
+                    LOCATION_FOUND=1
+                    break
+                    ;;
+            esac
+        done
+    fi
 
     if [[ "${LOCATION_FOUND}" == 0 ]]
     then
