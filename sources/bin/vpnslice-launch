@@ -258,12 +258,17 @@ main() {
     local LOCATION_FOUND=0
     if [[ -v XDG_DATA_DIRS ]]
     then
+        local NEWLINE
+        NEWLINE=$'\n'
         local APPLICATION_DIRS
         APPLICATION_DIRS="$(
             echo "${XDG_DATA_DIRS}" \
                 | sed 's/:/\n/g' \
                 | sed 's/$/\/applications/g'
             )"
+
+        APPLICATION_DIRS+="${NEWLINE}${USER_APPLICATIONS_DIR}"
+
         for CANDIDATE in "${DESKTOP_ENTRY_CANDIDATES[@]}"
         do
             if echo "${APPLICATION_DIRS}" | grep "^$(dirname "${CANDIDATE}")$"
@@ -287,7 +292,7 @@ main() {
                     LOCATION_FOUND=1
                     break
                     ;;
-                "${HOME}/.local/share/applications/"*)
+                "${USER_APPLICATIONS_DIR}/"*)
                     DESKTOP_ENTRY_LOCATION="${CANDIDATE}"
                     LOCATION_FOUND=1
                     break
